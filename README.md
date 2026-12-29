@@ -49,3 +49,7 @@ Yedeklemek için bu dosyayı kopyalamanız yeterlidir.
 - "Notlarım" penceresini kapatırsanız uygulama arka planda çalışmaya devam eder; tekrar açmak için uygulamayı yeniden çalıştırın.
 - Tüm not pencereleri kapatılıp "Notlarım" da kapatılırsa uygulama tamamen çıkar; notlar listede "Kapalı" olarak kalır.
 - Kısayol: Ctrl+N ile not penceresinde yeni not açılır.
+
+## Lisans
+
+Bu proje [GNU General Public License v3.0](LICENSE) (GPL-3.0) altında yayımlanmıştır. Kodu kullanabilir, değiştirebilir ve dağıtabilirsiniz; ancak dağıttığınız değişiklikler de aynı lisansla kaynağıyla birlikte sunulmalıdır.
