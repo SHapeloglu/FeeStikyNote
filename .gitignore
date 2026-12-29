@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+dist/
+out/
+
+# Installers and split archive parts (kept out of git history; attach to GitHub Releases instead)
+installer/*.exe
+installer/*.zip
+installer/parts/
+*.part[0-9]
+*.exe
+*.zip
+
+# Local user data and settings (never commit personal notes)
+notes.json
+settings.json
+*.log
+.env
+*.env

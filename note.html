@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+  <title data-i18n="win.note">Not</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="note" id="note">
+    <header class="bar">
+      <button id="add" class="ico" title="Yeni not (Alt+N)" aria-label="Yeni not" data-i18n-title="note.addTitle" data-i18n-aria="note.new">+</button>
+      <button id="pin" class="ico" title="Her zaman üstte (Alt+T)" aria-label="Her zaman üstte" aria-pressed="false" data-i18n-title="note.pinTitle" data-i18n-aria="menu.alwaysOnTop">📌</button>
+      <button id="layer" class="ico" title="Altında göster" aria-label="Altında göster" data-i18n-title="menu.showBelow" data-i18n-aria="menu.showBelow">⤓</button>
+      <div class="grow"></div>
+      <button id="more" class="ico" title="Seçenekler" aria-label="Seçenekler" aria-haspopup="menu" aria-expanded="false" data-i18n-title="common.options" data-i18n-aria="common.options">⋯</button>
+      <button id="close" class="ico" title="Kapat" aria-label="Kapat" data-i18n-title="common.close" data-i18n-aria="common.close">✕</button>
+    </header>
+
+    <input id="title" class="title" type="text" placeholder="Başlık" maxlength="200" spellcheck="false" autocomplete="off" data-i18n-placeholder="note.titlePlaceholder">
+    <textarea id="text" placeholder="Bir not yazın..." spellcheck="false" data-i18n-placeholder="note.textPlaceholder"></textarea>
+
+    <div id="lockPanel" class="lockpanel" hidden>
+      <p data-i18n="lock.locked">Bu not kilitli.</p>
+      <input id="unlockPw" type="password" placeholder="Parola" autocomplete="off" data-i18n-placeholder="lock.password">
+      <button id="unlockBtn" class="btn" data-i18n="lock.open">Aç</button>
+      <p id="unlockErr" class="err" hidden></p>
+    </div>
+
+    <div id="menu" class="nmenu" role="menu" hidden></div>
+  </div>
+
+  <dialog id="dlgAlarm" class="dlg">
+    <h2 data-i18n="alarm.title">Alarm kur</h2>
+    <label class="field"><span data-i18n="alarm.dateTime">Tarih ve saat</span> <input id="alarmAt" type="datetime-local"></label>
+    <p id="alarmErr" class="err" hidden></p>
+    <div class="dlg-actions">
+      <button id="alarmRemove" class="btn small" data-i18n="alarm.remove">Alarmı kaldır</button>
+      <button id="alarmCancel" class="btn small" data-i18n="common.cancel">İptal</button>
+      <button id="alarmSave" class="btn" data-i18n="alarm.save">Kur</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlgLock" class="dlg">
+    <h2 data-i18n="lock.title">Notu kilitle</h2>
+    <label class="field"><span data-i18n="lock.password">Parola</span> <input id="lockPw1" type="password" autocomplete="new-password"></label>
+    <label class="field"><span data-i18n="lock.repeat">Parolayı tekrar yazın</span> <input id="lockPw2" type="password" autocomplete="new-password"></label>
+    <p class="hint" data-i18n="lock.hint">Parolayı unutursanız not açılamaz.</p>
+    <p id="lockErr" class="err" hidden></p>
+    <div class="dlg-actions">
+      <button id="lockCancel" class="btn small" data-i18n="common.cancel">İptal</button>
+      <button id="lockSave" class="btn" data-i18n="lock.lockBtn">Kilitle</button>
+    </div>
+  </dialog>
+
+  <script src="i18n.js"></script>
+  <script src="note.js"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+  <title data-i18n="win.settings">Yeni not varsayılanları</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="manager">
+  <header class="mhead">
+    <h1 data-i18n="win.settings">Yeni not varsayılanları</h1>
+  </header>
+  <main class="sbody">
+    <div id="preview" class="note-preview color-yellow">
+      <div id="pTitle" class="p-title" data-i18n="note.titlePlaceholder">Başlık</div>
+      <div id="pText" class="p-text" data-i18n="settings.previewText">Yeni notlar böyle görünecek.</div>
+    </div>
+
+    <div class="row">
+      <label for="language" data-i18n="settings.language">Dil</label>
+      <select id="language">
+        <option value="tr" data-i18n="lang.tr">Türkçe</option>
+        <option value="en" data-i18n="lang.en">English</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="theme" data-i18n="settings.theme">Tema</label>
+      <select id="theme">
+        <option value="light" data-i18n="theme.light">Açık</option>
+        <option value="dark" data-i18n="theme.dark">Koyu</option>
+        <option value="system" data-i18n="theme.system">Windows (sistem)</option>
+      </select>
+    </div>
+    <div class="row">
+      <span data-i18n="settings.accent">Tema rengi</span>
+      <div id="accentGrid" class="accentgrid"></div>
+    </div>
+    <div class="row">
+      <label for="palette" data-i18n="settings.palette">Not renk paleti</label>
+      <select id="palette">
+        <option value="standard" data-i18n="palette.standard">Standart</option>
+        <option value="pastel" data-i18n="palette.pastel">Pastel</option>
+        <option value="classic" data-i18n="palette.classic">Klasik</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="noteMode" data-i18n="settings.noteMode">Varsayılan not modu</label>
+      <select id="noteMode">
+        <option value="light" data-i18n="noteMode.light">Açık</option>
+        <option value="dark" data-i18n="noteMode.dark">Koyu</option>
+        <option value="auto" data-i18n="noteMode.auto">Otomatik</option>
+      </select>
+    </div>
+    <div class="row">
+      <span data-i18n="menu.color">Renk</span>
+      <div id="swatches" class="swgrid"></div>
+    </div>
+    <div class="row">
+      <label for="opacity" data-i18n="menu.opacity">Saydamlık</label>
+      <select id="opacity"></select>
+    </div>
+    <div class="row">
+      <label for="family" data-i18n="settings.font">Yazı tipi</label>
+      <select id="family"></select>
+    </div>
+    <div class="row">
+      <label for="size" data-i18n="settings.size">Boyut</label>
+      <input id="size" type="number" min="10" max="28" step="1">
+    </div>
+    <div class="row">
+      <label><input id="bold" type="checkbox"> <span data-i18n="format.bold">Kalın</span></label>
+      <label><input id="italic" type="checkbox"> <span data-i18n="format.italic">İtalik</span></label>
+    </div>
+    <div class="row">
+      <label><input id="alwaysOnTop" type="checkbox"> <span data-i18n="menu.alwaysOnTop">Her zaman üstte</span></label>
+    </div>
+    <div class="row">
+      <label><input id="startWithWindows" type="checkbox"> <span data-i18n="settings.startWithWindows">Windows açılışında başlat</span></label>
+    </div>
+    <div class="row">
+      <label><input id="autoBackup" type="checkbox"> <span data-i18n="settings.autoBackup">Günlük otomatik yedek</span></label>
+    </div>
+    <div class="row">
+      <span id="backupFolder">Seçilmedi</span>
+      <button id="pickFolder" class="btn small" data-i18n="settings.pickFolder">Klasör seç</button>
+    </div>
+    <div class="row">
+      <span id="backupFolder2">Seçilmedi</span>
+      <button id="pickFolder2" class="btn small" data-i18n="settings.pickSecondFolder">İkinci klasör seç</button>
+    </div>
+    <section class="backups">
+      <h2 data-i18n="backups.title">Otomatik yedekler</h2>
+      <p id="backupStatus" class="hint"></p>
+      <ul id="backupList"></ul>
+      <p id="backupEmpty" class="hint" data-i18n="backups.empty">Henüz yedek yok</p>
+    </section>
+    <div class="row">
+      <span></span>
+      <button id="reset" class="btn small" data-i18n="settings.reset">Varsayılana dön</button>
+    </div>
+    <p class="hint" data-i18n="settings.hint">Değişiklikler yalnızca yeni oluşturulan notlara uygulanır. Mevcut notlar değişmez.</p>
+    <section class="sounds">
+      <h2 data-i18n="settings.sounds">Sesler</h2>
+      <div class="row">
+        <label for="alarmSound" data-i18n="settings.alarmSound">Alarm sesi</label>
+        <select id="alarmSound"></select>
+        <button id="playSound" class="btn small" data-i18n="settings.playSound">Çal</button>
+      </div>
+      <div class="row">
+        <span></span>
+        <button id="addSound" class="btn small" data-i18n="settings.addSound">Ses dosyası ekle</button>
+      </div>
+      <ul id="soundList" class="soundlist"></ul>
+    </section>
+
+    <section class="globals">
+      <h2 data-i18n="settings.globalShortcuts">Genel kısayollar</h2>
+      <table id="globalList"></table>
+      <p id="shortcutStatus" class="hint"></p>
+    </section>
+
+    <section class="shortcuts">
+      <h2 data-i18n="shortcuts.title">Klavye kısayolları</h2>
+      <table id="shortcutList"></table>
+    </section>
+
+    <section class="database">
+      <h2 data-i18n="settings.database">Veritabanı</h2>
+      <div class="row">
+        <span data-i18n="data.location">Veri konumu</span>
+        <span id="dataDir" class="pathtext"></span>
+      </div>
+      <div class="row">
+        <span></span>
+        <button id="chooseData" class="btn small" data-i18n="data.choose">Konum seç</button>
+        <button id="resetData" class="btn small" data-i18n="data.reset">Varsayılana dön</button>
+        <button id="openData" class="btn small" data-i18n="data.open">Klasörü aç</button>
+      </div>
+      <div class="row">
+        <span data-i18n="backup.title">Yedekleme ve geri yükleme</span>
+        <button id="exportBtn" class="btn small" data-i18n="backup.make">Yedek al</button>
+        <button id="restoreBtn" class="btn small" data-i18n="backup.restore">Geri yükle</button>
+        <button id="helpBtn" class="btn small" data-i18n="help.button">Yardım</button>
+      </div>
+    </section>
+  </main>
+  <script src="i18n.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

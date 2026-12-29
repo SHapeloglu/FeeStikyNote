@@ -1,0 +1,34 @@
+{
+  "name": "sticky-notes",
+  "productName": "Fee Stiky Note",
+  "version": "1.0.0",
+  "description": "Windows Sticky Notes benzeri masaüstü not uygulaması",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "33.2.0",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.example.stickynotes",
+    "productName": "Fee Stiky Note",
+    "files": [
+      "main.js",
+      "preload.js",
+      "note.html",
+      "note.js",
+      "manager.html",
+      "manager.js",
+      "settings.html",
+      "settings.js",
+      "styles.css",
+      "i18n.js"
+    ],
+    "win": {
+      "target": ["portable"]
+    }
+  }
+}

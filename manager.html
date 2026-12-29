@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+  <title data-i18n="manager.title">Notlarım</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="manager mgr">
+  <aside class="sidebar">
+    <div class="side-top">
+      <button id="navAll" class="nav" data-view="all"><span data-i18n="nav.all">Tüm Notlar</span><em id="cntAll" class="cnt"></em></button>
+      <button id="navStarred" class="nav" data-view="starred"><span data-i18n="nav.starred">Yıldızlı</span><em id="cntStarred" class="cnt"></em></button>
+    </div>
+    <div class="side-head">
+      <span data-i18n="nav.notebooks">Not Defterleri</span>
+      <button id="newFolder" class="side-add" aria-label="+">+</button>
+    </div>
+    <div id="notebooks" class="side-list"></div>
+    <div class="side-foot">
+      <button id="navTrash" class="nav" data-view="trash"><span data-i18n="nav.trash">Çöp Kutusu</span><em id="cntTrash" class="cnt"></em></button>
+      <button id="settings" class="nav" data-i18n="nav.settings">Ayarlar</button>
+      <button id="about" class="nav" data-i18n="nav.about">Hakkında</button>
+    </div>
+  </aside>
+  <section class="mainpane">
+    <header class="mhead">
+      <h1 id="viewTitle" data-i18n="nav.all">Tüm Notlar</h1>
+      <div class="hbtns">
+        <button id="emptyTrash" class="btn small" hidden data-i18n="trash.empty">Çöpü boşalt</button>
+        <button id="importAll" class="btn small" data-i18n="manager.import">Yedekten geri yükle</button>
+        <button id="exportAll" class="btn small" data-i18n="manager.exportAll">Tümünü dışa aktar</button>
+      </div>
+    </header>
+    <div class="searchbar">
+      <input id="search" class="search" type="search" placeholder="Notlarda ara..." autocomplete="off" spellcheck="false" data-i18n-placeholder="manager.searchPlaceholder">
+      <label class="sortlbl"><span data-i18n="sort.label">Sırala</span>
+        <select id="sortBy">
+          <option value="title" data-i18n="sort.title">Başlık</option>
+          <option value="text" data-i18n="sort.text">Not</option>
+          <option value="starred" data-i18n="sort.starred">Yıldızlı</option>
+          <option value="created" data-i18n="sort.created">Oluşturulma tarihi</option>
+          <option value="updated" data-i18n="sort.updated">Güncellenme tarihi</option>
+        </select>
+      </label>
+      <button id="sortDir" class="btn small sortdir" type="button">↓</button>
+    </div>
+    <p id="trashHint" class="hint" hidden data-i18n="trash.hint">Sildiğiniz notlar burada kalır.</p>
+    <ul id="list" class="list"></ul>
+    <p id="noResults" class="empty" hidden data-i18n="manager.noResults">Sonuç bulunamadı.</p>
+    <p id="empty" class="empty" hidden data-i18n="manager.empty">Henüz not yok. “+ Yeni not” ile başlayın.</p>
+    <button id="new" class="newbar" data-i18n="manager.newNote">+ Yeni not</button>
+  </section>
+  <dialog id="dlgFolder" class="dlg">
+    <h2 id="folderTitle" data-i18n="folder.new">Yeni klasör</h2>
+    <div id="folderChoices" class="fchoices"></div>
+    <label class="field"><span data-i18n="folder.namePrompt">Klasör adı</span> <input id="folderName" type="text" maxlength="40" autocomplete="off" spellcheck="false"></label>
+    <div class="dlg-actions">
+      <button id="folderCancel" class="btn small" data-i18n="common.cancel">İptal</button>
+      <button id="folderSave" class="btn" data-i18n="folder.save">Kaydet</button>
+    </div>
+  </dialog>
+  <script src="i18n.js"></script>
+  <script src="manager.js"></script>
+</body>
+</html>

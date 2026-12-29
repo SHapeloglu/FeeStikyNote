@@ -1,0 +1,556 @@
+// Çok dilli arayüz desteği: "tr" (varsayılan) ve "en".
+// Her sayfa, kendi betiğinde await window.i18n.load(window.stickyApi) çağırdıktan sonra t() kullanır.
+(() => {
+  const SUPPORTED = ['tr', 'en'];
+  const LOCALES = { tr: 'tr-TR', en: 'en-US' };
+
+  const dict = {
+    tr: {
+      'win.note': 'Not',
+      'win.manager': 'Notlarım',
+      'win.settings': 'Yeni not varsayılanları',
+      'common.close': 'Kapat',
+      'common.cancel': 'İptal',
+      'common.options': 'Seçenekler',
+      'note.addTitle': 'Yeni not (Alt+N)',
+      'note.new': 'Yeni not',
+      'note.pinTitle': 'Her zaman üstte (Alt+T)',
+      'note.titlePlaceholder': 'Başlık',
+      'note.textPlaceholder': 'Bir not yazın...',
+      'note.locked': '🔒 Kilitli not',
+      'note.empty': '(boş not)',
+      'note.notFound': 'Not bulunamadı.',
+      'lock.locked': 'Bu not kilitli.',
+      'lock.password': 'Parola',
+      'lock.open': 'Aç',
+      'lock.title': 'Notu kilitle',
+      'lock.repeat': 'Parolayı tekrar yazın',
+      'lock.hint': 'Parolayı unutursanız not açılamaz.',
+      'lock.lockBtn': 'Kilitle',
+      'lock.minLength': 'Parola en az 4 karakter olmalı.',
+      'lock.mismatch': 'Parolalar eşleşmiyor.',
+      'alarm.title': 'Alarm kur',
+      'alarm.dateTime': 'Tarih ve saat',
+      'alarm.remove': 'Alarmı kaldır',
+      'alarm.save': 'Kur',
+      'alarm.invalid': 'Geçerli bir tarih ve saat seçin.',
+      'alarm.past': 'Geçmiş bir zaman seçemezsiniz.',
+      'confirm.deleteNote': 'Not çöp kutusuna taşınsın mı?',
+      'state.open': 'Açık',
+      'state.closed': 'Kapalı',
+      'state.below': 'Altında',
+      'state.alarm': 'Alarm',
+      'menu.showBelow': 'Altında göster',
+      'menu.showAbove': 'Üstte göster',
+      'menu.alwaysOnTop': 'Her zaman üstte',
+      'menu.unlock': 'Kilidi aç',
+      'menu.deleteNote': 'Notu sil',
+      'menu.newNote': 'Yeni not',
+      'menu.color': 'Renk',
+      'menu.opacity': 'Saydamlık',
+      'menu.setAlarm': 'Alarm kur',
+      'menu.duplicate': 'Çoğalt',
+      'menu.lock': 'Kilitle',
+      'menu.removeLock': 'Kilidi kaldır',
+      'menu.export': 'Dışa aktar',
+      'menu.biggerText': 'Yazıyı büyüt',
+      'menu.smallerText': 'Yazıyı küçült',
+      'menu.checklist': 'Kontrol listesi satırı',
+      'menu.showTitle': 'Başlığı göster',
+      'menu.hideTitle': 'Başlığı gizle',
+      'menu.showContent': 'İçeriği göster',
+      'menu.hideContent': 'İçeriği gizle',
+      'menu.openNote': 'Notu aç',
+      'menu.minimize': 'Küçült',
+      'menu.size': 'Boyut',
+      'menu.smaller': 'Daha küçük',
+      'menu.larger': 'Daha büyük',
+      'menu.defaultSize': 'Varsayılan boyut',
+      'menu.fitContent': 'İçeriğe göre uzat',
+      'menu.star': 'Yıldızla',
+      'menu.unstar': 'Yıldızı kaldır',
+      'menu.share': 'Paylaş',
+      'menu.copyText': 'Metni panoya kopyala',
+      'menu.sendMail': 'E-posta ile gönder',
+      'menu.print': 'Yazdır',
+      'menu.openDataFolder': 'Dosya konumunu aç',
+      'menu.makeOpaque': 'Tam opak yap (100%)',
+      'format.bold': 'Kalın',
+      'format.italic': 'İtalik',
+      'manager.title': 'Notlarım',
+      'settings.accent': 'Tema rengi',
+      'settings.accentAuto': 'Otomatik',
+      'settings.palette': 'Not renk paleti',
+      'settings.noteMode': 'Varsayılan not modu',
+      'theme.system': 'Windows (sistem)',
+      'palette.standard': 'Standart',
+      'palette.pastel': 'Pastel',
+      'palette.classic': 'Klasik',
+      'noteMode.light': 'Açık',
+      'noteMode.dark': 'Koyu',
+      'noteMode.auto': 'Otomatik',
+      'settings.sounds': 'Sesler',
+      'settings.alarmSound': 'Alarm sesi',
+      'settings.playSound': 'Çal',
+      'settings.addSound': 'Ses dosyası ekle',
+      'settings.removeSound': 'Kaldır',
+      'settings.globalShortcuts': 'Genel kısayollar',
+      'settings.database': 'Veritabanı',
+      'data.location': 'Veri konumu',
+      'data.choose': 'Konum seç',
+      'data.reset': 'Varsayılana dön',
+      'data.open': 'Klasörü aç',
+      'data.isDefault': 'varsayılan konum',
+      'data.moved': 'Veriler taşındı: {dir}',
+      'data.failed': 'Taşıma başarısız: {error}',
+      'backup.title': 'Yedekleme ve geri yükleme',
+      'backup.make': 'Yedek al',
+      'backup.restore': 'Geri yükle',
+      'help.button': 'Yardım',
+      'help.text': 'Fee Stiky Note kısayolları:\nAlt+N yeni not, Alt+V panodan yeni not, Alt+S tüm notları göster, Alt+H tüm notları gizle, Alt+G sonraki nota geç, Alt+X veri klasörünü aç.\nNot penceresinde F2 başlığa gider, Alt+M küçültür, Alt+Del notu çöp kutusuna taşır.',
+      'gs.newNote': 'Yeni not',
+      'gs.pasteNote': 'Panodan yeni not',
+      'gs.showAll': 'Tüm notları göster',
+      'gs.hideAll': 'Tüm notları gizle',
+      'gs.nextNote': 'Sonraki nota git',
+      'gs.explorer': 'Gezgin (veri klasörü)',
+      'gs.edit': 'Değiştir',
+      'gs.reset': 'Sıfırla',
+      'gs.remove': 'Kaldır',
+      'gs.press': 'Tuşlara basın...',
+      'gs.badKey': 'Bu tuş kısayol olarak kullanılamaz.',
+      'gs.needModifier': 'Ctrl, Alt ya da Shift ile birlikte bir tuş seçin.',
+      'gs.failed': 'Bu kısayol başka bir uygulama tarafından kullanılıyor.',
+      'shortcuts.print': 'Yazdır',
+      'shortcuts.minimize': 'Küçült',
+      'shortcuts.deleteKey': 'Notu çöp kutusuna taşı',
+      'shortcuts.renameKey': 'Başlığa git',
+      'nav.all': 'Tüm Notlar',
+      'nav.starred': 'Yıldızlı',
+      'nav.trash': 'Çöp Kutusu',
+      'nav.notebooks': 'Not Defterleri',
+      'nav.about': 'Hakkında',
+      'nav.settings': 'Ayarlar',
+      'nav.newNotebook': 'Yeni not defteri',
+      'nav.search': 'Arama sonuçları',
+      'sort.label': 'Sırala',
+      'sort.title': 'Başlık',
+      'sort.text': 'Not',
+      'sort.starred': 'Yıldızlı',
+      'sort.created': 'Oluşturulma tarihi',
+      'sort.updated': 'Güncellenme tarihi',
+      'sort.asc': 'Artan',
+      'sort.desc': 'Azalan',
+      'trash.empty': 'Çöpü boşalt',
+      'trash.emptyConfirm': 'Çöp kutusundaki tüm notlar kalıcı olarak silinsin mi?',
+      'trash.purgeConfirm': 'Bu not kalıcı olarak silinsin mi?',
+      'trash.restore': 'Geri yükle',
+      'trash.purge': 'Kalıcı olarak sil',
+      'trash.hint': 'Sildiğiniz notlar burada 30 gün kalır, sonra otomatik silinir. Geri yükleyebilir ya da hemen silebilirsiniz.',
+      'manager.newNote': '+ Yeni not',
+      'about.text': 'Fee Stiky Note\nSürüm 1.0.0',
+      'sound.bip': 'Bip',
+      'sound.can': 'Çan',
+      'sound.yumusak': 'Yumuşak',
+      'manager.settings': 'Ayarlar',
+      'manager.import': 'Yedekten geri yükle',
+      'manager.exportAll': 'Tümünü dışa aktar',
+      'manager.new': '+ Yeni not',
+      'folder.none': 'Klasörsüz',
+      'folder.new': 'Yeni klasör',
+      'folder.move': 'Klasöre taşı',
+      'folder.namePrompt': 'Klasör adı',
+      'folder.save': 'Kaydet',
+      'folder.delete': 'Klasörü sil',
+      'confirm.deleteFolder': 'Bu klasör silinsin mi? İçindeki notlar klasörsüz olur.',
+      'manager.searchPlaceholder': 'Notlarda ara...',
+      'manager.noResults': 'Sonuç bulunamadı.',
+      'manager.empty': 'Henüz not yok. “+ Yeni not” ile başlayın.',
+      'alert.imported': '{count} not geri yüklendi. Notları "Notu aç" ile açabilirsiniz.',
+      'alert.exported': '{count} not dışa aktarıldı.',
+      'settings.language': 'Dil',
+      'settings.theme': 'Tema',
+      'settings.font': 'Yazı tipi',
+      'settings.size': 'Boyut',
+      'settings.previewText': 'Yeni notlar böyle görünecek.',
+      'settings.startWithWindows': 'Windows açılışında başlat',
+      'settings.autoBackup': 'Günlük otomatik yedek',
+      'settings.notSelected': 'Seçilmedi',
+      'settings.pickFolder': 'Klasör seç',
+      'settings.pickSecondFolder': 'İkinci klasör seç',
+      'settings.secondFolder': 'İkinci yedek klasörü',
+      'import.confirm': '{count} not geri yüklenecek. İlk notlar:\n{list}\n\nDevam edilsin mi?',
+      'import.emptyTitle': '(boş not)',
+      'backups.title': 'Otomatik yedekler',
+      'backups.last': 'Son yedek: {date}',
+      'backups.never': 'Henüz otomatik yedek alınmadı',
+      'backups.missing': 'Yedek klasörü bulunamadı: {list}',
+      'backups.empty': 'Henüz yedek yok',
+      'backups.primary': 'Ana klasör',
+      'backups.secondary': 'İkinci klasör',
+      'backups.delete': 'Sil',
+      'backups.confirm': 'Bu yedek silinsin mi?',
+      'settings.reset': 'Varsayılana dön',
+      'settings.hint': 'Değişiklikler yalnızca yeni oluşturulan notlara uygulanır. Mevcut notlar değişmez.',
+      'theme.light': 'Açık',
+      'theme.dark': 'Koyu',
+      'lang.tr': 'Türkçe',
+      'lang.en': 'English',
+      'color.red': 'Kırmızı',
+      'color.orange': 'Turuncu',
+      'color.gold': 'Altın',
+      'color.yellow': 'Sarı',
+      'color.green': 'Açık yeşil',
+      'color.mint': 'Nane',
+      'color.blue': 'Açık mavi',
+      'color.azure': 'Mavi',
+      'color.purple': 'Mor',
+      'color.pink': 'Pembe',
+      'color.tan': 'Bej',
+      'color.gray': 'Gri',
+      'color.lightgray': 'Açık gri',
+      'color.white': 'Beyaz',
+      'color.dark': 'Koyu',
+      'shortcuts.title': 'Klavye kısayolları',
+      'shortcuts.newNote': 'Yeni not',
+      'shortcuts.newNoteCtrl': 'Yeni not (not penceresinde)',
+      'shortcuts.bold': 'Kalın',
+      'shortcuts.italic': 'İtalik',
+      'shortcuts.color': 'Rengi değiştir',
+      'shortcuts.alarm': 'Alarm kur',
+      'shortcuts.duplicate': 'Çoğalt',
+      'shortcuts.pin': 'Her zaman üstte',
+      'shortcuts.lock': 'Kilitle / kilidi aç',
+      'shortcuts.checklist': 'Kontrol listesi satırı',
+      'shortcuts.escape': 'Menüyü kapat',
+    },
+    en: {
+      'win.note': 'Note',
+      'win.manager': 'My Notes',
+      'win.settings': 'New note defaults',
+      'common.close': 'Close',
+      'common.cancel': 'Cancel',
+      'common.options': 'Options',
+      'note.addTitle': 'New note (Alt+N)',
+      'note.new': 'New note',
+      'note.pinTitle': 'Always on top (Alt+T)',
+      'note.titlePlaceholder': 'Title',
+      'note.textPlaceholder': 'Write a note...',
+      'note.locked': '🔒 Locked note',
+      'note.empty': '(empty note)',
+      'note.notFound': 'Note not found.',
+      'lock.locked': 'This note is locked.',
+      'lock.password': 'Password',
+      'lock.open': 'Open',
+      'lock.title': 'Lock note',
+      'lock.repeat': 'Repeat password',
+      'lock.hint': 'If you forget the password, the note cannot be opened.',
+      'lock.lockBtn': 'Lock',
+      'lock.minLength': 'Password must be at least 4 characters.',
+      'lock.mismatch': 'Passwords do not match.',
+      'alarm.title': 'Set alarm',
+      'alarm.dateTime': 'Date and time',
+      'alarm.remove': 'Remove alarm',
+      'alarm.save': 'Set',
+      'alarm.invalid': 'Choose a valid date and time.',
+      'alarm.past': 'You cannot choose a time in the past.',
+      'confirm.deleteNote': 'Move this note to the trash?',
+      'state.open': 'Open',
+      'state.closed': 'Closed',
+      'state.below': 'Below',
+      'state.alarm': 'Alarm',
+      'menu.showBelow': 'Show below',
+      'menu.showAbove': 'Show on top',
+      'menu.alwaysOnTop': 'Always on top',
+      'menu.unlock': 'Unlock',
+      'menu.deleteNote': 'Delete note',
+      'menu.newNote': 'New note',
+      'menu.color': 'Color',
+      'menu.opacity': 'Opacity',
+      'menu.setAlarm': 'Set alarm',
+      'menu.duplicate': 'Duplicate',
+      'menu.lock': 'Lock',
+      'menu.removeLock': 'Remove lock',
+      'menu.export': 'Export',
+      'menu.biggerText': 'Bigger text',
+      'menu.smallerText': 'Smaller text',
+      'menu.checklist': 'Checklist line',
+      'menu.showTitle': 'Show title',
+      'menu.hideTitle': 'Hide title',
+      'menu.showContent': 'Show content',
+      'menu.hideContent': 'Hide content',
+      'menu.openNote': 'Open note',
+      'menu.minimize': 'Minimize',
+      'menu.size': 'Size',
+      'menu.smaller': 'Smaller',
+      'menu.larger': 'Larger',
+      'menu.defaultSize': 'Default size',
+      'menu.fitContent': 'Fit to content',
+      'menu.star': 'Star',
+      'menu.unstar': 'Remove star',
+      'menu.share': 'Share',
+      'menu.copyText': 'Copy text',
+      'menu.sendMail': 'Send by email',
+      'menu.print': 'Print',
+      'menu.openDataFolder': 'Open file location',
+      'menu.makeOpaque': 'Make fully opaque (100%)',
+      'format.bold': 'Bold',
+      'format.italic': 'Italic',
+      'manager.title': 'My Notes',
+      'settings.accent': 'Accent color',
+      'settings.accentAuto': 'Automatic',
+      'settings.palette': 'Note color palette',
+      'settings.noteMode': 'Default note mode',
+      'theme.system': 'Windows (system)',
+      'palette.standard': 'Standard',
+      'palette.pastel': 'Pastel',
+      'palette.classic': 'Classic',
+      'noteMode.light': 'Light',
+      'noteMode.dark': 'Dark',
+      'noteMode.auto': 'Automatic',
+      'settings.sounds': 'Sounds',
+      'settings.alarmSound': 'Alarm sound',
+      'settings.playSound': 'Play',
+      'settings.addSound': 'Add sound file',
+      'settings.removeSound': 'Remove',
+      'settings.globalShortcuts': 'Global shortcuts',
+      'settings.database': 'Database',
+      'data.location': 'Data location',
+      'data.choose': 'Choose location',
+      'data.reset': 'Use default',
+      'data.open': 'Open folder',
+      'data.isDefault': 'default location',
+      'data.moved': 'Data moved: {dir}',
+      'data.failed': 'Move failed: {error}',
+      'backup.title': 'Backup and restore',
+      'backup.make': 'Back up',
+      'backup.restore': 'Restore',
+      'help.button': 'Help',
+      'help.text': 'Fee Stiky Note shortcuts:\nAlt+N new note, Alt+V new note from clipboard, Alt+S show all notes, Alt+H hide all notes, Alt+G next note, Alt+X open data folder.\nIn a note window: F2 goes to the title, Alt+M minimizes, Alt+Del moves the note to the trash.',
+      'gs.newNote': 'New note',
+      'gs.pasteNote': 'New note from clipboard',
+      'gs.showAll': 'Show all notes',
+      'gs.hideAll': 'Hide all notes',
+      'gs.nextNote': 'Next note',
+      'gs.explorer': 'Explorer (data folder)',
+      'gs.edit': 'Change',
+      'gs.reset': 'Reset',
+      'gs.remove': 'Remove',
+      'gs.press': 'Press keys...',
+      'gs.badKey': 'This key cannot be used as a shortcut.',
+      'gs.needModifier': 'Use Ctrl, Alt or Shift with a key.',
+      'gs.failed': 'This shortcut is used by another app.',
+      'shortcuts.print': 'Print',
+      'shortcuts.minimize': 'Minimize',
+      'shortcuts.deleteKey': 'Move note to trash',
+      'shortcuts.renameKey': 'Go to title',
+      'nav.all': 'All Notes',
+      'nav.starred': 'Starred',
+      'nav.trash': 'Trash',
+      'nav.notebooks': 'Notebooks',
+      'nav.about': 'About',
+      'nav.settings': 'Settings',
+      'nav.newNotebook': 'New notebook',
+      'nav.search': 'Search results',
+      'sort.label': 'Sort',
+      'sort.title': 'Title',
+      'sort.text': 'Note',
+      'sort.starred': 'Starred',
+      'sort.created': 'Created date',
+      'sort.updated': 'Updated date',
+      'sort.asc': 'Ascending',
+      'sort.desc': 'Descending',
+      'trash.empty': 'Empty trash',
+      'trash.emptyConfirm': 'Permanently delete all notes in the trash?',
+      'trash.purgeConfirm': 'Permanently delete this note?',
+      'trash.restore': 'Restore',
+      'trash.purge': 'Delete permanently',
+      'trash.hint': 'Deleted notes stay here for 30 days, then they are removed automatically. You can restore them or delete them now.',
+      'manager.newNote': '+ New note',
+      'about.text': 'Fee Stiky Note\nVersion 1.0.0',
+      'sound.bip': 'Beep',
+      'sound.can': 'Chime',
+      'sound.yumusak': 'Soft',
+      'manager.settings': 'Settings',
+      'manager.import': 'Restore from backup',
+      'manager.exportAll': 'Export all',
+      'manager.new': '+ New note',
+      'folder.none': 'Unfiled',
+      'folder.new': 'New folder',
+      'folder.move': 'Move to folder',
+      'folder.namePrompt': 'Folder name',
+      'folder.save': 'Save',
+      'folder.delete': 'Delete folder',
+      'confirm.deleteFolder': 'Delete this folder? Its notes will become unfiled.',
+      'manager.searchPlaceholder': 'Search notes...',
+      'manager.noResults': 'No results found.',
+      'manager.empty': 'No notes yet. Start with “+ New note”.',
+      'alert.imported': '{count} notes restored. You can open them with "Open note".',
+      'alert.exported': '{count} notes exported.',
+      'settings.language': 'Language',
+      'settings.theme': 'Theme',
+      'settings.font': 'Font',
+      'settings.size': 'Size',
+      'settings.previewText': 'New notes will look like this.',
+      'settings.startWithWindows': 'Start with Windows',
+      'settings.autoBackup': 'Daily automatic backup',
+      'settings.notSelected': 'Not selected',
+      'settings.pickFolder': 'Choose folder',
+      'settings.pickSecondFolder': 'Choose second folder',
+      'settings.secondFolder': 'Second backup folder',
+      'import.confirm': '{count} notes will be restored. First notes:\n{list}\n\nContinue?',
+      'import.emptyTitle': '(empty note)',
+      'backups.title': 'Automatic backups',
+      'backups.last': 'Last backup: {date}',
+      'backups.never': 'No automatic backup yet',
+      'backups.missing': 'Backup folder not found: {list}',
+      'backups.empty': 'No backups yet',
+      'backups.primary': 'Main folder',
+      'backups.secondary': 'Second folder',
+      'backups.delete': 'Delete',
+      'backups.confirm': 'Delete this backup?',
+      'settings.reset': 'Reset to defaults',
+      'settings.hint': 'Changes apply only to newly created notes. Existing notes are not changed.',
+      'theme.light': 'Light',
+      'theme.dark': 'Dark',
+      'lang.tr': 'Türkçe',
+      'lang.en': 'English',
+      'color.red': 'Red',
+      'color.orange': 'Orange',
+      'color.gold': 'Gold',
+      'color.yellow': 'Yellow',
+      'color.green': 'Light green',
+      'color.mint': 'Mint',
+      'color.blue': 'Light blue',
+      'color.azure': 'Blue',
+      'color.purple': 'Purple',
+      'color.pink': 'Pink',
+      'color.tan': 'Beige',
+      'color.gray': 'Gray',
+      'color.lightgray': 'Light gray',
+      'color.white': 'White',
+      'color.dark': 'Dark',
+      'shortcuts.title': 'Keyboard shortcuts',
+      'shortcuts.newNote': 'New note',
+      'shortcuts.newNoteCtrl': 'New note (in note window)',
+      'shortcuts.bold': 'Bold',
+      'shortcuts.italic': 'Italic',
+      'shortcuts.color': 'Change color',
+      'shortcuts.alarm': 'Set alarm',
+      'shortcuts.duplicate': 'Duplicate',
+      'shortcuts.pin': 'Always on top',
+      'shortcuts.lock': 'Lock / unlock',
+      'shortcuts.checklist': 'Checklist line',
+      'shortcuts.escape': 'Close menu',
+    },
+  };
+
+  let current = 'tr';
+
+  // Anahtarı geçerli dilde çevirir; yoksa Türkçeye, o da yoksa anahtarın kendisine düşer.
+  // {ad} biçimindeki yer tutucular vars nesnesinden doldurulur.
+  function t(key, vars) {
+    let s = (dict[current] && dict[current][key]) ?? dict.tr[key];
+    if (s === undefined) return key;
+    if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+    return s;
+  }
+
+  function applyDom(root = document) {
+    for (const el of root.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+    for (const el of root.querySelectorAll('[data-i18n-placeholder]')) {
+      el.placeholder = t(el.dataset.i18nPlaceholder);
+    }
+    for (const el of root.querySelectorAll('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle);
+    for (const el of root.querySelectorAll('[data-i18n-aria]')) {
+      el.setAttribute('aria-label', t(el.dataset.i18nAria));
+    }
+  }
+
+  function setLang(lang) {
+    current = SUPPORTED.includes(lang) ? lang : 'tr';
+    document.documentElement.lang = current;
+    applyDom();
+    return current;
+  }
+
+  // Ayarlardan dili okur, sayfayı çevirir ve dil kodunu döndürür
+  // Tema, vurgu rengi ve not renk paleti: açık her pencereye uygulanır
+  function applyTheme(st) {
+    const theme = st && st.theme ? st.theme : 'light';
+    const dark =
+      theme === 'dark' || (theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.body.classList.toggle('theme-dark', dark);
+    for (const c of ['palette-standard', 'palette-pastel', 'palette-classic']) document.body.classList.remove(c);
+    document.body.classList.add('palette-' + ((st && st.palette) || 'standard'));
+    if (st && st.accent) document.documentElement.style.setProperty('--accent', st.accent);
+    else document.documentElement.style.removeProperty('--accent');
+  }
+
+  // Hazır alarm sesleri tarayıcı sesiyle üretilir; dosya sesleri veri adresiyle çalınır
+  const SOUND_PATTERNS = {
+    bip: [[880, 0.25, 0.15], [880, 0.25, 0]],
+    can: [[1046, 0.6, 0.1], [784, 0.8, 0]],
+    yumusak: [[523, 0.5, 0.2], [659, 0.5, 0.2], [784, 0.8, 0]],
+  };
+  let audioCtx = null;
+  function playSound(sound) {
+    if (!sound) return;
+    try {
+      if (sound.dataUrl) {
+        new Audio(sound.dataUrl).play().catch(() => {});
+        return;
+      }
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      let at = audioCtx.currentTime;
+      for (const [f, d, gap] of SOUND_PATTERNS[sound.id] || SOUND_PATTERNS.bip) {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(0.3, at + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + d);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(at);
+        o.stop(at + d + 0.02);
+        at += d + gap;
+      }
+    } catch {
+      /* ses desteklenmiyorsa sessiz geçilir */
+    }
+  }
+  window.stickyAudio = { play: playSound };
+
+  async function load(api) {
+    let lang = 'tr';
+    try {
+      const s = await api.getSettings();
+      if (s && typeof s.language === 'string') lang = s.language;
+      applyTheme(s);
+    } catch {
+      /* varsayılan dil kullanılır */
+    }
+    return setLang(lang);
+  }
+
+  // Tarih ve saat biçimi için yerel ayar
+  function locale() {
+    return LOCALES[current] || LOCALES.tr;
+  }
+
+  window.i18n = {
+    applyTheme,
+    dict,
+    t,
+    setLang,
+    load,
+    locale,
+    get lang() {
+      return current;
+    },
+  };
+  window.t = t;
+})();
