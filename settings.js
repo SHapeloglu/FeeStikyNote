@@ -16,7 +16,7 @@
   const FALLBACK = {
     theme: 'light',
     language: 'tr',
-    startWithWindows: false,
+    startWithWindows: true,
     autoBackup: { enabled: false, folder: '', folder2: '', lastRun: '' },
     accent: '',
     noteMode: 'auto',

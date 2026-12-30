@@ -13,6 +13,26 @@ const LANGS = ['tr', 'en'];
 const POINTER_FILE = () => path.join(app.getPath('userData'), 'location.json');
 let dataDirCache = null;
 const defaultDataDir = () => app.getPath('userData');
+// Tanılama günlüğü: uygulamanın açılış, tepsi ve kapanış olaylarını veri klasöründeki log.txt'ye yazar
+function logLine(text) {
+  try {
+    const file = path.join(dataDir(), 'log.txt');
+    let old = '';
+    try {
+      old = fs.readFileSync(file, 'utf8');
+    } catch {
+      old = '';
+    }
+    if (old.length > 200000) old = old.slice(-100000);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, `${old}${new Date().toISOString()} ${text}\n`, 'utf8');
+  } catch {
+    // günlük yazılamazsa uygulama çalışmaya devam eder
+  }
+}
+process.on('uncaughtException', (err) => logLine('yakalanmayan hata: ' + (err && err.stack ? err.stack : err)));
+process.on('exit', (code) => logLine('süreç çıktı, kod=' + code));
+
 function dataDir() {
   if (dataDirCache) return dataDirCache;
   let dir = '';
@@ -132,7 +152,8 @@ const DEFAULT_SETTINGS = {
   customSounds: [],
   shortcuts: { ...DEFAULT_SHORTCUTS },
   language: 'tr',
-  startWithWindows: false,
+  startWithWindows: true,
+  startupDefaultV2: false,
   autoBackup: { enabled: false, folder: '', folder2: '', lastRun: '' },
   folders: [], // notsuz da olsa oluşturulan klasör adları
   folderColors: {}, // klasör adı -> renk kimliği (COLORS içinden)
@@ -377,6 +398,7 @@ function normalizeSettings(input) {
     language: LANGS.includes(src.language) ? src.language : cur.language,
     startWithWindows:
       typeof src.startWithWindows === 'boolean' ? src.startWithWindows : cur.startWithWindows,
+    startupDefaultV2: src.startupDefaultV2 === true,
     autoBackup: {
       enabled: typeof ab.enabled === 'boolean' ? ab.enabled : cur.autoBackup.enabled,
       folder: typeof ab.folder === 'string' ? ab.folder.slice(0, 1000) : cur.autoBackup.folder,
@@ -399,10 +421,24 @@ function applyLoginItem() {
 }
 
 function loadSettings() {
+  let raw = null;
   try {
-    settings = normalizeSettings(JSON.parse(fs.readFileSync(settingsFile(), 'utf8')));
+    raw = JSON.parse(fs.readFileSync(settingsFile(), 'utf8'));
   } catch {
-    settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    raw = null;
+  }
+  settings = normalizeSettings(raw);
+  if (!settings.startupDefaultV2) {
+    // Bir kerelik geçiş: eski kurulumlarda da Windows açılışında başlatma varsayılan olarak açılır.
+    // Kullanıcı ayarlardan istediği zaman kapatabilir; bu geçiş bir daha uygulanmaz.
+    settings.startWithWindows = true;
+    settings.startupDefaultV2 = true;
+    try {
+      fs.mkdirSync(path.dirname(settingsFile()), { recursive: true });
+      fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2), 'utf8');
+    } catch (err) {
+      console.error('Ayar geçişi kaydedilemedi:', err);
+    }
   }
   applyLoginItem();
 }
@@ -853,9 +889,11 @@ function createTray() {
     tray = new Tray(nativeImage.createFromDataURL(TRAY_ICON));
   } catch (err) {
     console.error('Tepsi simgesi oluşturulamadı:', err);
+    logLine('tepsi simgesi oluşturulamadı: ' + err);
     tray = null;
     return;
   }
+  logLine('tepsi simgesi oluşturuldu');
   tray.setToolTip(msg('tray.tip'));
   tray.on('click', () => showManager());
   tray.on('double-click', () => showManager());
@@ -1331,6 +1369,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => showManager());
 
   app.on('before-quit', () => {
+    logLine('kapanıyor (before-quit)');
     quitting = true;
     clearTimeout(saveTimer);
     clearInterval(alarmTimer);
@@ -1344,10 +1383,12 @@ if (!app.requestSingleInstanceLock()) {
 
   // Tepsi simgesi varken pencereler kapansa da uygulama çalışmaya devam eder.
   app.on('window-all-closed', () => {
+    logLine('tüm pencereler kapandı, tepsi var mı: ' + !!tray);
     if (!tray) app.quit();
   });
 
   app.whenReady().then(() => {
+    logLine('uygulama başladı, sürüm ' + app.getVersion());
     // Eski "Sticky Notes" adıyla kalmış açılış kaydını kaldır, yenisini ayara göre kur
     app.setLoginItemSettings({ openAtLogin: false, name: 'Sticky Notes' });
     registerIpc();
