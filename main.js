@@ -630,10 +630,33 @@ function duplicateNote(id) {
   notifyManager();
 }
 
+// Kayıtlı konum hiçbir ekranda görünmüyorsa (ör. başka monitör düzeni) pencereyi ana ekranın içine taşır
+function visibleBounds(b) {
+  const ok = b && [b.x, b.y, b.width, b.height].every((v) => Number.isFinite(v));
+  if (ok) {
+    const onScreen = screen.getAllDisplays().some((d) => {
+      const wa = d.workArea;
+      const ix = Math.min(b.x + b.width, wa.x + wa.width) - Math.max(b.x, wa.x);
+      const iy = Math.min(b.y + b.height, wa.y + wa.height) - Math.max(b.y, wa.y);
+      return ix >= 60 && iy >= 60;
+    });
+    if (onScreen) return b;
+  }
+  const wa = screen.getPrimaryDisplay().workArea;
+  const width = ok ? Math.min(b.width, wa.width) : 280;
+  const height = ok ? Math.min(b.height, wa.height) : 280;
+  return { x: wa.x + 120, y: wa.y + 120, width, height };
+}
+
 function openNote(id) {
   const note = findNote(id);
   if (!note || note.trashed) return;
   note.open = true;
+  const fixed = visibleBounds(note.bounds);
+  if (fixed !== note.bounds) {
+    logLine('not ekran dışındaydı, taşındı: ' + id);
+    note.bounds = fixed;
+  }
   scheduleSave();
 
   const existing = noteWins.get(id);
