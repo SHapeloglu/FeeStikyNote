@@ -290,6 +290,7 @@
       title: (n) => displayTitle(n).toLocaleLowerCase('tr-TR'),
       text: (n) => (n.enc ? '' : n.text || '').toLocaleLowerCase('tr-TR'),
       starred: (n) => (n.starred ? 1 : 0),
+      color: (n) => String(n.color || ''),
     }[by] || ((n) => n.updatedAt || 0);
     return arr.slice().sort((a, b) => {
       const ka = keyOf(a);
@@ -437,6 +438,7 @@
   }
 
   async function render() {
+    api.setView(view);
     await loadSettings();
     const notes = await api.list();
     closeMenu();
@@ -523,5 +525,10 @@
     }
   });
   api.onChanged(render);
+  api.onOpenView((v) => {
+    view = v;
+    render();
+  });
+  api.onNewFolder(() => openFolderDialog(null));
   render();
 })();

@@ -56,7 +56,25 @@ const MSG = {
     'tray.tip': 'Fee Stiky Note',
     'tray.show': 'Notları göster',
     'tray.newNote': 'Yeni not',
-    'tray.quit': 'Tamamen kapat',
+    'tray.paste': 'Panodan yeni not',
+    'tray.showAll': 'Tüm notları göster',
+    'tray.hideAll': 'Tüm notları gizle',
+    'tray.sort': 'Sıralama ölçütü',
+    'tray.sort.title': 'Başlık',
+    'tray.sort.text': 'Not',
+    'tray.sort.color': 'Renk',
+    'tray.sort.starred': 'Yıldızlı',
+    'tray.sort.created': 'Oluşturulma tarihi',
+    'tray.notebooks': 'Not defterleri',
+    'tray.noNotebooks': 'Henüz not defteri yok',
+    'tray.newNotebook': 'Yeni not defteri',
+    'tray.explorer': 'Veri klasörünü aç',
+    'tray.settings': 'Ayarlar',
+    'tray.about': 'Hakkında',
+    'tray.help': 'Yardım',
+    'tray.helpText': 'Alt+N yeni not, Alt+V panodan yeni not, Alt+S tüm notları göster, Alt+H tüm notları gizle, Alt+G sonraki nota geç, Alt+X veri klasörünü aç.',
+    'tray.version': 'Sürüm 1.0.0',
+    'tray.quit': 'Çıkış',
     'win.settings': 'Yeni not varsayılanları',
     'notif.title': 'Not hatırlatıcısı',
     'notif.locked': 'Kilitli not',
@@ -80,7 +98,25 @@ const MSG = {
     'tray.tip': 'Fee Stiky Note',
     'tray.show': 'Show notes',
     'tray.newNote': 'New note',
-    'tray.quit': 'Quit completely',
+    'tray.paste': 'New note from clipboard',
+    'tray.showAll': 'Show all notes',
+    'tray.hideAll': 'Hide all notes',
+    'tray.sort': 'Sort by',
+    'tray.sort.title': 'Title',
+    'tray.sort.text': 'Note',
+    'tray.sort.color': 'Color',
+    'tray.sort.starred': 'Starred',
+    'tray.sort.created': 'Created date',
+    'tray.notebooks': 'Notebooks',
+    'tray.noNotebooks': 'No notebooks yet',
+    'tray.newNotebook': 'New notebook',
+    'tray.explorer': 'Open data folder',
+    'tray.settings': 'Settings',
+    'tray.about': 'About',
+    'tray.help': 'Help',
+    'tray.helpText': 'Alt+N new note, Alt+V new note from clipboard, Alt+S show all notes, Alt+H hide all notes, Alt+G next note, Alt+X open data folder.',
+    'tray.version': 'Version 1.0.0',
+    'tray.quit': 'Exit',
     'win.settings': 'New note defaults',
     'notif.title': 'Note reminder',
     'notif.locked': 'Locked note',
@@ -118,7 +154,7 @@ let quitting = false;
 // ---------- Yeni not varsayılanları ----------
 const FONTS = ['Segoe UI', 'Calibri', 'Arial', 'Georgia', 'Consolas', 'Verdana'];
 const THEMES = ['light', 'dark', 'system'];
-const SORTS = ['updated', 'created', 'title', 'text', 'starred'];
+const SORTS = ['updated', 'created', 'title', 'text', 'starred', 'color'];
 const NOTE_MODES = ['light', 'dark', 'auto'];
 const PALETTES = ['standard', 'pastel', 'classic'];
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -154,6 +190,8 @@ const DEFAULT_SETTINGS = {
   language: 'tr',
   startWithWindows: true,
   startupDefaultV2: false,
+  showAllOnStart: false,
+  alwaysShowTitle: false,
   autoBackup: { enabled: false, folder: '', folder2: '', lastRun: '' },
   folders: [], // notsuz da olsa oluşturulan klasör adları
   folderColors: {}, // klasör adı -> renk kimliği (COLORS içinden)
@@ -209,6 +247,7 @@ function newId() {
 
 function notifyManager() {
   if (manager && !manager.isDestroyed()) manager.webContents.send('notes:changed');
+  rebuildTrayMenu();
 }
 
 // ---------- Şifreleme (kilitli notlar) ----------
@@ -312,7 +351,7 @@ function sendFlags(id) {
   const w = noteWins.get(id);
   const n = findNote(id);
   if (w && !w.isDestroyed() && n) {
-    w.webContents.send('note:flags', { hideTitle: !!n.hideTitle, hideContent: !!n.hideContent });
+    w.webContents.send('note:flags', { hideTitle: !!n.hideTitle && !settings.alwaysShowTitle, hideContent: !!n.hideContent });
   }
 }
 
@@ -399,6 +438,10 @@ function normalizeSettings(input) {
     startWithWindows:
       typeof src.startWithWindows === 'boolean' ? src.startWithWindows : cur.startWithWindows,
     startupDefaultV2: src.startupDefaultV2 === true,
+    showAllOnStart:
+      typeof src.showAllOnStart === 'boolean' ? src.showAllOnStart : cur.showAllOnStart,
+    alwaysShowTitle:
+      typeof src.alwaysShowTitle === 'boolean' ? src.alwaysShowTitle : cur.alwaysShowTitle,
     autoBackup: {
       enabled: typeof ab.enabled === 'boolean' ? ab.enabled : cur.autoBackup.enabled,
       folder: typeof ab.folder === 'string' ? ab.folder.slice(0, 1000) : cur.autoBackup.folder,
@@ -460,13 +503,15 @@ function setSettings(patch) {
     console.error('Ayar kayıt hatası:', err);
   }
   applyLoginItem();
+  notifyManager();
   if (JSON.stringify(before.shortcuts) !== JSON.stringify(settings.shortcuts)) registerGlobalShortcuts();
   if (
     before.language !== settings.language ||
     before.theme !== settings.theme ||
     before.palette !== settings.palette ||
     before.accent !== settings.accent ||
-    before.noteMode !== settings.noteMode
+    before.noteMode !== settings.noteMode ||
+    before.alwaysShowTitle !== settings.alwaysShowTitle
   ) {
     reloadAllWindows();
   }
@@ -906,6 +951,98 @@ const TRAY_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAAB
 let tray = null;
 
 // Tepsi simgesi uygulamayı arka planda canlı tutar: alarmlar ve kısayollar pencereler kapansa da çalışır.
+let trayView = 'all'; // yöneticide açık olan görünüm: all | starred | trash | none | folder:<ad>
+
+function accelOf(action) {
+  const a = settings && settings.shortcuts ? settings.shortcuts[action] : '';
+  return a ? a : undefined;
+}
+
+// Yönetici penceresini açıp ona bir mesaj gönderir (pencere henüz yüklenmediyse yüklenince)
+function sendToManager(channel, arg) {
+  showManager();
+  const w = manager;
+  if (!w || w.isDestroyed()) return;
+  const send = () => {
+    if (!w.isDestroyed()) w.webContents.send(channel, arg);
+  };
+  if (w.webContents.isLoading()) w.webContents.once('did-finish-load', send);
+  else send();
+}
+
+function showHelpDialog() {
+  dialog.showMessageBox({ type: 'info', title: msg('tray.help'), message: msg('tray.helpText') });
+}
+
+function showAboutDialog() {
+  dialog.showMessageBox({
+    type: 'info',
+    title: msg('tray.about'),
+    message: 'Fee Stiky Note',
+    detail: msg('tray.version'),
+  });
+}
+
+function trayMenuTemplate() {
+  const sortKeys = ['title', 'text', 'color', 'starred', 'created'];
+  const current = settings.sortBy || 'updated';
+  const folders = Array.isArray(settings.folders) ? settings.folders : [];
+  const currentName = trayView.startsWith('folder:') ? trayView.slice(7) : '';
+  return [
+    { label: msg('tray.newNote'), accelerator: accelOf('newNote'), click: () => runShortcut('newNote') },
+    { label: msg('tray.paste'), accelerator: accelOf('pasteNote'), click: () => runShortcut('pasteNote') },
+    { type: 'separator' },
+    { label: msg('tray.showAll'), accelerator: accelOf('showAll'), click: () => runShortcut('showAll') },
+    { label: msg('tray.hideAll'), accelerator: accelOf('hideAll'), click: () => runShortcut('hideAll') },
+    { type: 'separator' },
+    {
+      label: msg('tray.sort'),
+      submenu: sortKeys.map((k) => ({
+        label: msg('tray.sort.' + k),
+        type: 'radio',
+        checked: current === k,
+        click: () => {
+          setSettings({ sortBy: k });
+          notifyManager();
+        },
+      })),
+    },
+    {
+      label: msg('tray.notebooks') + (currentName ? ': ' + currentName : ''),
+      submenu: [
+        ...(folders.length
+          ? folders.map((name) => ({
+              label: name,
+              type: 'radio',
+              checked: currentName === name,
+              click: () => sendToManager('view:open', 'folder:' + name),
+            }))
+          : [{ label: msg('tray.noNotebooks'), enabled: false }]),
+        { type: 'separator' },
+        { label: msg('tray.newNotebook'), click: () => sendToManager('ui:newFolder') },
+      ],
+    },
+    { type: 'separator' },
+    { label: msg('tray.explorer'), accelerator: accelOf('explorer'), click: () => runShortcut('explorer') },
+    { type: 'separator' },
+    { label: msg('tray.settings'), click: () => openSettings() },
+    { label: msg('tray.about'), click: () => showAboutDialog() },
+    { label: msg('tray.help'), click: () => showHelpDialog() },
+    { type: 'separator' },
+    { label: msg('tray.quit'), click: () => app.quit() },
+  ];
+}
+
+function rebuildTrayMenu() {
+  if (!tray) return;
+  try {
+    tray.setToolTip(msg('tray.tip'));
+    tray.setContextMenu(Menu.buildFromTemplate(trayMenuTemplate()));
+  } catch (err) {
+    logLine('tepsi menüsü hatası: ' + err);
+  }
+}
+
 function createTray() {
   if (tray) return;
   try {
@@ -917,15 +1054,9 @@ function createTray() {
     return;
   }
   logLine('tepsi simgesi oluşturuldu');
-  tray.setToolTip(msg('tray.tip'));
   tray.on('click', () => showManager());
   tray.on('double-click', () => showManager());
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: msg('tray.show'), click: () => showManager() },
-    { label: msg('tray.newNote'), click: () => runShortcut('newNote') },
-    { type: 'separator' },
-    { label: msg('tray.quit'), click: () => app.quit() },
-  ]));
+  rebuildTrayMenu();
 }
 
 // ---------- Alarm ----------
@@ -1380,6 +1511,10 @@ function registerIpc() {
     }
   });
 
+  ipcMain.on('view:set', (_e, v) => {
+    trayView = typeof v === 'string' ? v.slice(0, 200) : 'all';
+    rebuildTrayMenu();
+  });
   ipcMain.handle('note:minimize', (_e, id) => {
     const w = noteWins.get(id);
     if (w && !w.isDestroyed()) w.minimize();
@@ -1424,7 +1559,7 @@ if (!app.requestSingleInstanceLock()) {
     createTray();
     showManager();
     for (const n of notes) {
-      if (n.open && !n.trashed) openNote(n.id);
+      if ((settings.showAllOnStart || n.open) && !n.trashed) openNote(n.id);
     }
     registerGlobalShortcuts();
     alarmTimer = setInterval(checkAlarms, 15000);

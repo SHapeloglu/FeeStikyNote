@@ -60,6 +60,13 @@ contextBridge.exposeInMainWorld('stickyApi', {
   removeSound: (name) => ipcRenderer.invoke('sounds:remove', name),
   soundData: (id) => ipcRenderer.invoke('sounds:data', id),
   onRing: (cb) => ipcRenderer.on('alarm:ring', (_e, sound) => cb(sound)),
+  setView: (v) => ipcRenderer.send('view:set', v),
+  onOpenView: (cb) => {
+    ipcRenderer.on('view:open', (_e, v) => cb(v));
+  },
+  onNewFolder: (cb) => {
+    ipcRenderer.on('ui:newFolder', () => cb());
+  },
   onChanged: (cb) => {
     ipcRenderer.on('notes:changed', () => cb());
   },

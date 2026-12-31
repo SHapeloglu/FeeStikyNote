@@ -17,6 +17,8 @@
     theme: 'light',
     language: 'tr',
     startWithWindows: true,
+    showAllOnStart: false,
+    alwaysShowTitle: false,
     autoBackup: { enabled: false, folder: '', folder2: '', lastRun: '' },
     accent: '',
     noteMode: 'auto',
@@ -296,6 +298,8 @@
     $('theme').value = ['light', 'dark', 'system'].includes(s.theme) ? s.theme : 'light';
     $('language').value = s.language === 'en' ? 'en' : 'tr';
     $('startWithWindows').checked = !!s.startWithWindows;
+    $('showAllOnStart').checked = !!s.showAllOnStart;
+    $('alwaysShowTitle').checked = !!s.alwaysShowTitle;
     $('autoBackup').checked = !!s.autoBackup.enabled;
     $('backupFolder').textContent = s.autoBackup.folder || t('settings.notSelected');
     $('backupFolder2').textContent = s.autoBackup.folder2 || t('settings.notSelected');
@@ -370,6 +374,12 @@
   });
   $('startWithWindows').addEventListener('change', () =>
     update({ startWithWindows: $('startWithWindows').checked })
+  );
+  $('showAllOnStart').addEventListener('change', () =>
+    update({ showAllOnStart: $('showAllOnStart').checked })
+  );
+  $('alwaysShowTitle').addEventListener('change', () =>
+    update({ alwaysShowTitle: $('alwaysShowTitle').checked })
   );
   $('autoBackup').addEventListener('change', () =>
     update({ autoBackup: { enabled: $('autoBackup').checked } })
