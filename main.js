@@ -718,7 +718,7 @@ function openNote(id) {
     width: note.bounds.width,
     height: note.bounds.height,
     minWidth: 240,
-    minHeight: 140,
+    minHeight: note.hideContent ? 30 : 140,
     frame: false,
     resizable: true,
     show: false,
@@ -1396,7 +1396,10 @@ function registerIpc() {
     if (!win || win.isDestroyed()) return;
     const wa = screen.getDisplayMatching(win.getBounds()).workArea;
     const cw = Math.min(wa.width, Math.max(160, Math.round(Number(w) || 280)));
-    const ch = Math.min(wa.height, Math.max(120, Math.round(Number(h) || 280)));
+    // Detayı gizle ile daraltılmış not (yalnızca başlık çubuğu) için düşük minimum yükseklik
+    const collapsed = Number(h) > 0 && Number(h) <= 80;
+    const ch = Math.min(wa.height, Math.max(collapsed ? 30 : 120, Math.round(Number(h) || 280)));
+    win.setMinimumSize(240, collapsed ? 30 : 140);
     win.setSize(cw, ch);
   });
 

@@ -266,6 +266,22 @@
     for (const it of list) wrap.append(item(it.label, { checked: !!it.checked, onClick: it.onClick }));
     return wrap;
   }
+  // Detayı gizle: içeriği gizleyip pencereyi yalnızca başlık çubuğu kalacak kadar küçültür; tekrar basınca açar
+  let expandedH = null;
+  function toggleDetail() {
+    const bar = document.querySelector('header.bar');
+    const barH = bar ? bar.offsetHeight + 2 : 40;
+    if (!state.hideContent) {
+      expandedH = window.innerHeight;
+      save({ hideContent: true });
+      applyState();
+      api.setSize(id, window.innerWidth, barH);
+    } else {
+      save({ hideContent: false });
+      applyState();
+      api.setSize(id, window.innerWidth, expandedH || 280);
+    }
+  }
   function resizeNote(mode) {
     const cw = window.innerWidth;
     const ch = window.innerHeight;
@@ -470,11 +486,11 @@
           toggleBelow();
         },
       }),
-      item(t('menu.minimize'), {
+      item(state.hideContent ? t('menu.showDetail') : t('menu.minimize'), {
         kbd: 'Alt+M',
         onClick: () => {
           closeMenu();
-          api.minimize(id);
+          toggleDetail();
         },
       }),
       item(state.hideTitle ? t('menu.showTitle') : t('menu.hideTitle'), {
@@ -769,7 +785,7 @@
       l: lockToggle,
       k: checklistToggle,
       c: cycleColor,
-      m: () => api.minimize(id),
+      m: () => toggleDetail(),
     };
     const act = actions[e.key.toLowerCase()];
     if (act) {
