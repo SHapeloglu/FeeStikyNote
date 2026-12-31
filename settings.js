@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const FONTS = ['Segoe UI', 'Calibri', 'Arial', 'Georgia', 'Consolas', 'Verdana'];
   const OPS = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10];
-  const ACCENTS = ['#0067c0', '#2563eb', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0d9488', '#0891b2', '#4b5563', '#111827'];
+  const ACCENTS = ['#FFB900', '#FF8C00', '#F7630C', '#CA5010', '#DA3B01', '#EF6950', '#D13438', '#FF4343', '#E74856', '#E81123', '#EA005E', '#C30052', '#E3008C', '#BF0077', '#C239B3', '#9A0089', '#0078D4', '#0063B1', '#8E8CD8', '#6B69D6', '#8764B8', '#744DA9', '#B146C2', '#881798', '#0099BC', '#2D7D9A', '#00B7C3', '#038387', '#00B294', '#018574', '#00CC6A', '#10893E', '#7A7574', '#5D5A58', '#68768A', '#515C6B', '#567C73', '#486860', '#498205', '#107C10', '#767676', '#4C4A48', '#69797E', '#4A5459', '#647C64', '#525E54', '#847545', '#7E735F'];
   const DEFAULTS = {
     color: 'yellow',
     opacity: 1,
@@ -305,6 +305,7 @@
     $('backupFolder2').textContent = s.autoBackup.folder2 || t('settings.notSelected');
     $('palette').value = s.palette;
     $('noteMode').value = s.noteMode;
+    $('accentChip').style.background = s.accent || '#0067c0';
     for (const b of $('accentGrid').children) {
       b.classList.toggle('sel', (b.dataset.accent || '') === (s.accent || ''));
     }

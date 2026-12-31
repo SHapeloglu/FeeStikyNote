@@ -136,7 +136,9 @@ textarea::placeholder { color: var(--ink); opacity: 0.5; }
   right: 6px;
   width: 236px;
   z-index: 20;
-  padding: 4px;
+  padding: 3px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
   border-radius: 8px;
   background: #fbfbfb;
   color: #1d1d1d;
@@ -149,7 +151,8 @@ textarea::placeholder { color: var(--ink); opacity: 0.5; }
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 6px 8px;
+  padding: 3px 8px;
+  line-height: 1.25;
   border: 0;
   border-radius: 4px;
   background: transparent;
@@ -164,7 +167,7 @@ textarea::placeholder { color: var(--ink); opacity: 0.5; }
 .mi .mk { width: 16px; flex: none; font-size: 9px; }
 .mi .lbl { flex: 1; }
 .mi .rt { flex: none; margin-left: 12px; color: #6b6b6b; font-size: 12px; }
-.msep { height: 1px; background: #e0e0e0; margin: 4px 6px; }
+.msep { height: 1px; background: #e0e0e0; margin: 2px 6px; }
 .sub { padding-left: 14px; }
 .swgrid {
   display: grid;
@@ -619,3 +622,30 @@ body.note-dark .note { --bg: #2d3136; --ink: #e6e6e6; }
 .searchbar { flex-wrap: wrap; }
 .searchbar .search { flex: 1 1 160px; }
 .sortlbl select { flex-shrink: 0; }
+
+/* Ayar sayfası: daraltılabilir kartlar */
+.sbody .group { font-size: 13px; font-weight: 600; margin: 18px 0 6px; color: #333; }
+.sbody .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; margin-bottom: 8px; padding: 0 12px; }
+.sbody .card > .row { border-bottom: 1px solid #f0f0f0; }
+.sbody .card > .row:last-child { border-bottom: none; }
+.sbody details.card > summary { list-style: none; cursor: pointer; position: relative; display: flex; flex-direction: column; gap: 2px; padding: 12px 28px 12px 0; }
+.sbody details.card > summary::-webkit-details-marker { display: none; }
+.sbody details.card > summary::after { content: '\2304'; position: absolute; right: 2px; top: 10px; font-size: 16px; color: #555; }
+.sbody details.card[open] > summary { border-bottom: 1px solid #f0f0f0; }
+.sbody details.card[open] > summary::after { content: '\2303'; }
+.sbody details.card > .row { padding-left: 0; }
+.sum-title { font-size: 14px; font-weight: 500; }
+.sum-desc { font-size: 12px; color: #666; }
+.accent-chip { position: absolute; right: 26px; top: 14px; width: 18px; height: 18px; border-radius: 4px; border: 1px solid #ccc; }
+.accentgrid { display: grid; grid-template-columns: repeat(8, 30px); gap: 4px; padding: 8px 0 12px; }
+.accentgrid .swatch.accent { width: 30px; height: 30px; border-radius: 4px; border: none; cursor: pointer; padding: 0; }
+.accentgrid .swatch.accent.sel { outline: 2px solid #111; outline-offset: 1px; }
+.accentgrid > .btn { grid-column: 1 / -1; }
+.sbody h3 { font-size: 13px; margin: 12px 0 4px; }
+.helprow { margin: 10px 0; }
+.linkbtn { background: none; border: none; color: #0067c0; padding: 6px 0; cursor: pointer; font-size: 13px; }
+body.theme-dark .sbody .group, body.theme-dark .sum-title { color: #e8e8e8; }
+body.theme-dark .sbody .card { background: #2b2f35; border-color: #3a3f47; }
+body.theme-dark .sbody .card > .row { border-bottom-color: #3a3f47; }
+body.theme-dark .sum-desc { color: #aaa; }
+body.theme-dark .sbody details.card > summary::after { color: #ddd; }
