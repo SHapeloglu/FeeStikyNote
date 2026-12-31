@@ -500,13 +500,6 @@
           applyState();
         },
       }),
-      item(state.hideContent ? t('menu.showContent') : t('menu.hideContent'), {
-        onClick: () => {
-          closeMenu();
-          save({ hideContent: !state.hideContent });
-          applyState();
-        },
-      }),
       sep(),
       item(t('menu.deleteNote'), {
         danger: true,

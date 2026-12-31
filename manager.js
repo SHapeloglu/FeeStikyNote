@@ -240,8 +240,7 @@
     ];
     if (!n.enc) {
       items.push(
-        menuItem(n.hideTitle ? t('menu.showTitle') : t('menu.hideTitle'), () => api.update(n.id, { hideTitle: !n.hideTitle })),
-        menuItem(n.hideContent ? t('menu.showContent') : t('menu.hideContent'), () => api.update(n.id, { hideContent: !n.hideContent }))
+        menuItem(n.hideTitle ? t('menu.showTitle') : t('menu.hideTitle'), () => api.update(n.id, { hideTitle: !n.hideTitle }))
       );
     }
     items.push(
